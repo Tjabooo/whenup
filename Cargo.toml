@@ -1,0 +1,25 @@
+[package]
+name = "whenup"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.87"
+description = "Queue shell jobs for machines that are offline; they run when the machine comes back."
+license = "MIT"
+repository = "https://github.com/Tjabooo/whenup"
+readme = "README.md"
+keywords = ["git", "queue", "ssh", "offline", "systemd"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4", features = ["derive"] }
+libc = "0.2"
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = { version = "1", default-features = false, features = ["parse", "serde"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

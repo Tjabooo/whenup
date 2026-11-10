@@ -34,16 +34,22 @@ at its next boot, in order, with the output kept where every machine can see it.
   the results later.
 - Several targets at once (`whenup add desk,laptop …`), aliases (`laptop` and `laptop.lan` are
   the same machine), `cancel`, `retry`, and `--kick` to run right away if the target happens to be up.
-- One Python file, standard library only.
+- One small Rust binary (~1 MB); it drives your `git` and `ssh`.
 
 ## Install
 
-Needs Linux with systemd, Python 3.11+ and git, plus SSH (or HTTPS) access to a git remote.
+Needs Linux with systemd and git, plus SSH (or HTTPS) access to a git remote. Building needs Rust 1.87+
+(Arch: `pacman -S rust`).
 
 ```sh
 git clone https://github.com/Tjabooo/whenup ~/.local/share/whenup/src
-ln -s ~/.local/share/whenup/src/whenup ~/.local/bin/whenup
+~/.local/share/whenup/src/install.sh      # builds, installs ~/.local/bin/whenup
 ```
+
+`WHENUP_BINARY=/path/to/whenup ./install.sh` installs a binary built on another machine instead.
+Re-run `install.sh` after `git pull` to update. Upgrading from the Python version (0.1): old links to
+`<clone>/whenup` keep working through a small shim that builds the binary on first use; `install.sh`
+replaces the link and points the timer at the binary.
 
 Make a queue once, anywhere every machine can reach. It can be empty: whenup sets it up.
 
@@ -117,6 +123,13 @@ done/<machine>/<id>.json      ran: the job plus a "result" (status, exit, output
 `pending/<its names>/` oldest first, moves each one to `done/` with its result, commits after every
 job and pushes at the end. Ids start with a millisecond timestamp, so they sort in queue order.
 Pushes that race another machine are rebased and retried; jobs are separate files, so they never conflict.
+
+## Development
+
+```sh
+cargo test          # unit tests + end-to-end runs against a local bare repo
+cargo clippy --all-targets -- -D warnings
+```
 
 ## Security
 

@@ -227,3 +227,4 @@ Thumbs.db
 .env
 .env.*
 *.log
+/target
